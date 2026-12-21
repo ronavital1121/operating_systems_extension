@@ -1,6 +1,31 @@
-# xv6 Operating System
+# xv6 Operating System Extensions
 
-A modern reimplementation of the classic Unix v6 operating system for educational purposes. This project provides a complete, working operating system kernel with user-space programs, designed to help understand operating system concepts.
+An operating systems course project that extends [xv6](https://github.com/mit-pdos/xv6-riscv), MIT's teaching operating system for RISC-V, with new system calls and exit messages between processes. Written in C.
+
+## What I Added
+
+### New system calls
+
+| System call | What it does |
+| --- | --- |
+| `int memsize(void)` | Returns the memory size of the calling process, in bytes |
+| `int forkn(int n, int *pids)` | Creates `n` child processes (1 to 16) in one call. Returns 0 to the parent and 1 to `n` to the children, and stores the child PIDs in `pids` |
+| `int waitall(int *n, int *statuses)` | Waits for `n` child processes and collects their exit statuses |
+
+### Exit messages
+
+- `exit(status, msg)` now also takes a message of up to 31 characters, stored in the process structure.
+- `wait(&status, msg)` passes that message to the parent.
+- The shell prints the exit message of each command it runs, and the existing user programs were updated to the new signatures.
+
+### New user programs
+
+- `helloworld` - prints a greeting
+- `goodbye` - exits with a message that the shell prints
+- `memsize_test` - shows the process size before and after allocating memory
+- `big_array` - splits the sum of a 65,536-element array between 4 child processes, using `forkn`, `waitall` and pipes
+
+The main changes are in `kernel/proc.c`, `kernel/sysproc.c`, `kernel/syscall.c` and `user/sh.c`. The rest of this README describes xv6 itself, on which this project is built.
 
 ## Overview
 
@@ -14,7 +39,7 @@ xv6 is a teaching operating system developed at MIT, reimplementing Unix v6 (cir
 ## Project Structure
 
 ```
-SYS_extensions/
+operating_systems_extension/
 ├── kernel/           # Operating system kernel source code
 │   ├── main.c       # Kernel entry point and initialization
 │   ├── proc.c       # Process management
@@ -64,6 +89,9 @@ SYS_extensions/
 - Make build system
 
 ### Build Instructions
+
+This repository contains only the `kernel/` and `user/` folders. To build it, copy them into a version of [xv6-riscv](https://github.com/mit-pdos/xv6-riscv) from around August 2022, which provides the `Makefile` and `mkfs/`, and add the new programs to `UPROGS` in the `Makefile`. Then run:
+
 ```bash
 # Build the kernel and user programs
 make
